@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة X-O</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 30px;
+            background: #f2f2f2;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 2px solid #333;
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+            color: #333;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+
+        #reset {
+            margin-top: 15px;
+            padding: 8px 15px;
+            font-size: 16px;
+            border: none;
+            background: #333;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #reset:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🎮 لعبة X-O</h2>
+    <div id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <div id="status">الدور على: X</div>
+    <button id="reset">إعادة اللعب</button>
+
+    <script>
+        let currentPlayer = "X";
+        let board = Array(9).fill(null);
+        let gameActive = true;
+
+        function checkWinner() {
+            let wins = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            for (let combo of wins) {
+                let [a, b, c] = combo;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return board.includes(null) ? null : "تعادل";
+        }
+
+        $(".cell").click(function () {
+            if (!gameActive) return;
+            let index = $(this).data("index");
+            if (board[index]) return;
+
+            board[index] = currentPlayer;
+            $(this).text(currentPlayer).addClass("taken");
+
+            let winner = checkWinner();
+            if (winner) {
+                gameActive = false;
+                if (winner === "تعادل") {
+                    $("#status").text("🤝 اللعبة انتهت: تعادل!");
+                } else {
+                    $("#status").text("🏆 الفائز هو: " + winner);
+                }
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                $("#status").text("الدور على: " + currentPlayer);
+            }
+        });
+
+        $("#reset").click(function () {
+            board.fill(null);
+            $(".cell").text("").removeClass("taken");
+            currentPlayer = "X";
+            gameActive = true;
+            $("#status").text("الدور على: X");
+        });
+    </script>
+
+</body>
+
+</html>
